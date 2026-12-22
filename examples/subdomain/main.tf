@@ -19,7 +19,7 @@ terraform {
 # carry name_servers and the DS record over as the delegation's inputs.
 
 module "label" {
-  source = "github.com/OmronHealthCare-OHI/terraform-null-label?ref=1.0.0"
+  source = "github.com/OmronHealthCare-OHI/terraform-null-label?ref=1.1"
 
   namespace  = "vlt"
   region     = "us"
