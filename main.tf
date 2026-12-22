@@ -28,7 +28,7 @@
 # validates it. The order to go live, and to turn signing off, is in README.md.
 
 module "label" {
-  source = "github.com/OmronHealthCare-OHI/terraform-null-label?ref=1.0.0"
+  source = "github.com/OmronHealthCare-OHI/terraform-null-label?ref=1.1"
 
   context = var.context
   name    = var.name
