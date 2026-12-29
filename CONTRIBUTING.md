@@ -40,7 +40,8 @@ A release runs the workflows of its own commit, not those on `main`. Before you
 release a fix branched from an older version, copy the whole `.github/workflows`
 folder from `main` if it differs. Otherwise GitHub can refuse to move the tags,
 or an outdated copy can take over tags that newer versions hold. A fix on 1.1.0 or
-older isn't published to the registry without it.
+older isn't published to the registry without it. There, also add the `CKV2_GHA_1`
+exception from `.checkov-config.yml` on `main`, or the validation fails.
 
 The notes and the version come from the shared base in
 [OmronHealthCare-OHI/.github](https://github.com/OmronHealthCare-OHI/.github#release-notes),
