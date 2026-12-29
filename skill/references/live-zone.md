@@ -21,8 +21,9 @@ it in an apply of its own, and wait the old TTL first.
 
 ## Rotate the key
 
-Only with a reason: the key may have been misused, or you need another algorithm, key
-or account. There is no schedule. Route 53 rotates the zone-signing key itself.
+Only with a reason: the key may have been misused. There is no schedule. Route 53
+rotates the zone-signing key itself. The new key is always of the same kind and in the
+same account: the module can't change the algorithm, or use a key from elsewhere.
 
 1. **Add the new KSK.**
 

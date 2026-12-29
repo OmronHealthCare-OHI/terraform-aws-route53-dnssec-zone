@@ -65,7 +65,10 @@ month.
 ## Going live
 
 Signing a zone the internet doesn't ask yet is harmless, so apply first, then
-work outward, one step at a time:
+work outward, one step at a time. If the domain is already in use with its zone
+elsewhere, first create all its records in the new zone. If that old zone is
+signed, also remove its DS record at the registrar and wait that record's TTL.
+Both come before step 2.
 
 1. **Apply.** The zone exists and signs. Nothing resolves through it yet.
 2. **Delegate.** Set the domain's name servers at the registrar to the
@@ -113,8 +116,9 @@ whole domain:
 ## Rotating the key-signing key
 
 Route 53 rotates the zone-signing key itself, so this concerns the KSK only, and
-only on a trigger: a suspected misuse of `kms:Sign` on the key, a change of
-algorithm, or a move to another key or account. There is no schedule.
+only on a trigger, such as a suspected misuse of `kms:Sign` on the key. There is
+no schedule. The new key is of the same kind and in the same account: the module
+has no input for another algorithm or an existing key.
 
 The module follows AWS's double-DS method. A zone holds at most two KSKs, and
 Route 53 requires each to use a **different KMS key**, so each entry in

@@ -89,6 +89,13 @@ It needs Terraform 1.9 and version 6 of the AWS provider, or later.
 
 ## A new domain: the order
 
+Is the domain already in use, with its zone somewhere else? Then do two things before
+step 2, or it goes offline:
+
+- Create **all** its records in the new zone, and compare the answers of both zones.
+- If the old zone is signed, remove its DS record at the registrar, and wait that
+  record's TTL.
+
 1. Apply. The zone exists and signs, but nobody asks it anything yet.
 2. Set the domain's name servers at the registrar to `name_servers`. Wait until the
    old NS records have expired, often 48 hours.
