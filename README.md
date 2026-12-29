@@ -20,6 +20,19 @@ left unsigned by omission.
 Route 53 accepts DNSSEC signing keys from us-east-1 only, so give the module a
 us-east-1 provider. Route 53 itself is global, so the zone doesn't mind.
 
+From 1.1.1 on, every release is published to our private Terraform registry. To
+download it from there, Terraform needs
+[a login](https://github.com/OmronHealthCare-OHI/terraform-credentials-registry#readme):
+
+```hcl
+source  = "registry.connectstudios.com/omron/route53-dnssec-zone/aws"
+version = "~> 1.1"
+```
+
+The delegation module is at
+`registry.connectstudios.com/omron/route53-dnssec-zone/aws//modules/delegation`, with
+the same version. Without a login, take both from GitHub, as in the examples here:
+
 ```hcl
 provider "aws" {
   alias  = "us_east_1"
@@ -27,7 +40,7 @@ provider "aws" {
 }
 
 module "example_com" {
-  source    = "github.com/OmronHealthCare-OHI/terraform-aws-route53-dnssec-zone?ref=1.0.0"
+  source    = "github.com/OmronHealthCare-OHI/terraform-aws-route53-dnssec-zone?ref=1.1.1"
   providers = { aws = aws.us_east_1 }
 
   name        = "example"
@@ -52,7 +65,10 @@ month.
 ## Going live
 
 Signing a zone the internet doesn't ask yet is harmless, so apply first, then
-work outward, one step at a time:
+work outward, one step at a time. If the domain is already in use with its zone
+elsewhere, first create all its records in the new zone. If that old zone is
+signed, also remove its DS record at the registrar and wait that record's TTL.
+Both come before step 2.
 
 1. **Apply.** The zone exists and signs. Nothing resolves through it yet.
 2. **Delegate.** Set the domain's name servers at the registrar to the
@@ -100,8 +116,9 @@ whole domain:
 ## Rotating the key-signing key
 
 Route 53 rotates the zone-signing key itself, so this concerns the KSK only, and
-only on a trigger: a suspected misuse of `kms:Sign` on the key, a change of
-algorithm, or a move to another key or account. There is no schedule.
+only on a trigger, such as a suspected misuse of `kms:Sign` on the key. There is
+no schedule. The new key is of the same kind and in the same account: the module
+has no input for another algorithm or an existing key.
 
 The module follows AWS's double-DS method. A zone holds at most two KSKs, and
 Route 53 requires each to use a **different KMS key**, so each entry in
@@ -185,9 +202,9 @@ What guards a key that still signs, without `prevent_destroy`:
   *different* key, whose public key no longer matches the registrar's DS record.
   To recover the original key:
 
-  1. `aws kms cancel-key-deletion --key-id <key ARN>`. This leaves the key
+  1. `aws kms cancel-key-deletion --region us-east-1 --key-id <key ARN>`. This leaves the key
      `Disabled`.
-  2. `aws kms enable-key --key-id <key ARN>`.
+  2. `aws kms enable-key --region us-east-1 --key-id <key ARN>`.
   3. Restore the map entry, and import the key back at its former address in
      the same apply:
 
