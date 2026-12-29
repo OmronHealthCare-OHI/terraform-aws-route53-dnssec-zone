@@ -20,6 +20,19 @@ left unsigned by omission.
 Route 53 accepts DNSSEC signing keys from us-east-1 only, so give the module a
 us-east-1 provider. Route 53 itself is global, so the zone doesn't mind.
 
+From 1.1.1 on, every release is published to our private Terraform registry. To
+download it from there, Terraform needs
+[a login](https://github.com/OmronHealthCare-OHI/terraform-credentials-registry#readme):
+
+```hcl
+source  = "registry.connectstudios.com/omron/route53-dnssec-zone/aws"
+version = "~> 1.1"
+```
+
+The delegation module is at
+`registry.connectstudios.com/omron/route53-dnssec-zone/aws//modules/delegation`, with
+the same version. Without a login, take both from GitHub, as in the examples here:
+
 ```hcl
 provider "aws" {
   alias  = "us_east_1"
@@ -27,7 +40,7 @@ provider "aws" {
 }
 
 module "example_com" {
-  source    = "github.com/OmronHealthCare-OHI/terraform-aws-route53-dnssec-zone?ref=1.0.0"
+  source    = "github.com/OmronHealthCare-OHI/terraform-aws-route53-dnssec-zone?ref=1.1.1"
   providers = { aws = aws.us_east_1 }
 
   name        = "example"
