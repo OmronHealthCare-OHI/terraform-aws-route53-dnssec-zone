@@ -48,8 +48,11 @@ or account. There is no schedule. Route 53 rotates the zone-signing key itself.
 
    Check that the domain still works, with `dig +dnssec example.com` through a resolver
    that checks DNSSEC. Up to here, you can still set it back to `ACTIVE`.
-5. **Remove the old entry.** The plan must delete that one KSK, its KMS key and the
-   key's alias, and nothing else. The remaining entry keeps its name.
+5. **Remove the old entry.** First point everything that still reads
+   `ds_records["primary"]`, such as an output for the registrar, to
+   `ds_records["secondary"]`. Otherwise the plan fails with "Invalid index". The plan
+   must delete that one KSK, its KMS key and the key's alias, and nothing else. The
+   remaining entry keeps its name.
 
 The pipeline needs `route53:DeleteKeySigningKey`, `kms:ScheduleKeyDeletion` and
 `kms:DeleteAlias` for step 5.
