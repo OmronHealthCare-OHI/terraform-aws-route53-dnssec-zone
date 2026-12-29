@@ -198,9 +198,9 @@ What guards a key that still signs, without `prevent_destroy`:
   *different* key, whose public key no longer matches the registrar's DS record.
   To recover the original key:
 
-  1. `aws kms cancel-key-deletion --key-id <key ARN>`. This leaves the key
+  1. `aws kms cancel-key-deletion --region us-east-1 --key-id <key ARN>`. This leaves the key
      `Disabled`.
-  2. `aws kms enable-key --key-id <key ARN>`.
+  2. `aws kms enable-key --region us-east-1 --key-id <key ARN>`.
   3. Restore the map entry, and import the key back at its former address in
      the same apply:
 

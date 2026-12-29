@@ -82,8 +82,8 @@ create records that already exist. The addresses are `aws_route53_record.ns` and
 KMS keeps a deleted key for 30 days. Putting the entry back in `key_signing_keys` is
 not enough: that makes a **different** key, which doesn't match the DS record.
 
-1. `aws kms cancel-key-deletion --key-id <key ARN>`. The key is then disabled.
-2. `aws kms enable-key --key-id <key ARN>`.
+1. `aws kms cancel-key-deletion --region us-east-1 --key-id <key ARN>`. The key is then disabled.
+2. `aws kms enable-key --region us-east-1 --key-id <key ARN>`.
 3. Put the entry back, and import the key in the same apply:
 
    ```hcl

@@ -45,6 +45,8 @@ module "example_com" {
 
 # Records are yours to add, with the zone's id.
 resource "aws_route53_record" "www" {
+  provider = aws.us_east_1 # the zone's account
+
   zone_id = module.example_com.zone_id
   name    = "www.example.com"
   type    = "CNAME"
